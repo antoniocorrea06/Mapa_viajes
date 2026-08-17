@@ -402,13 +402,38 @@ function switchTab(tab) {
 async function reverseGeocode(lat, lng) {
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`
+      `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1`
     );
     const result = await response.json();
-    return result?.display_name ?? null;
+    return {
+      displayName: result?.display_name ?? null,
+      ciudad: extractCiudad(result?.address),
+      pais: result?.address?.country ?? null,
+    };
   } catch (error) {
     console.error(error);
-    return null;
+    return { displayName: null, ciudad: null, pais: null };
+  }
+}
+
+function extractCiudad(address) {
+  if (!address) return null;
+  return (
+    address.city ||
+    address.town ||
+    address.village ||
+    address.municipality ||
+    address.county ||
+    null
+  );
+}
+
+function autofillPaisCiudad(paisInput, ciudadInput, pais, ciudad) {
+  if (pais) {
+    paisInput.value = pais.toUpperCase();
+  }
+  if (ciudad) {
+    ciudadInput.value = ciudad.toUpperCase();
   }
 }
 
@@ -427,7 +452,7 @@ function initFormMap() {
   });
 }
 
-async function setFormLocation(lat, lng, zoom, addressHint, statusPrefix) {
+async function setFormLocation(lat, lng, zoom, addressData, statusPrefix) {
   formLat = lat;
   formLng = lng;
 
@@ -443,14 +468,17 @@ async function setFormLocation(lat, lng, zoom, addressHint, statusPrefix) {
 
   formMap.setView([lat, lng], zoom ?? formMap.getZoom());
 
-  if (addressHint) {
-    formDireccion = addressHint;
-    setLocationStatus(`Ubicación: ${addressHint}`);
+  if (addressData) {
+    formDireccion = addressData.displayName;
+    autofillPaisCiudad(elements.paisInput, elements.ciudadInput, addressData.pais, addressData.ciudad);
+    setLocationStatus(`Ubicación: ${addressData.displayName ?? "marcada"}`);
     return;
   }
 
   setLocationStatus(`${statusPrefix ?? "Ubicación marcada."} Buscando dirección...`);
-  formDireccion = await reverseGeocode(lat, lng);
+  const resultado = await reverseGeocode(lat, lng);
+  formDireccion = resultado.displayName;
+  autofillPaisCiudad(elements.paisInput, elements.ciudadInput, resultado.pais, resultado.ciudad);
   setLocationStatus(formDireccion ? `Ubicación: ${formDireccion}` : "Ubicación marcada (sin dirección disponible).");
 }
 
@@ -488,7 +516,7 @@ async function handleSearchAddress() {
 
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${encodeURIComponent(query)}`
     );
     const results = await response.json();
 
@@ -497,8 +525,12 @@ async function handleSearchAddress() {
       return;
     }
 
-    const { lat, lon, display_name: displayName } = results[0];
-    await setFormLocation(Number(lat), Number(lon), 15, displayName, null);
+    const { lat, lon, display_name: displayName, address } = results[0];
+    await setFormLocation(Number(lat), Number(lon), 15, {
+      displayName,
+      ciudad: extractCiudad(address),
+      pais: address?.country ?? null,
+    }, null);
   } catch (error) {
     console.error(error);
     setLocationStatus("No se pudo buscar la dirección. Inténtalo de nuevo.");
@@ -846,7 +878,7 @@ function placeEditMarker(lat, lng) {
   });
 }
 
-async function setEditLocation(lat, lng, zoom, addressHint, statusPrefix) {
+async function setEditLocation(lat, lng, zoom, addressData, statusPrefix) {
   editLat = lat;
   editLng = lng;
 
@@ -858,14 +890,17 @@ async function setEditLocation(lat, lng, zoom, addressHint, statusPrefix) {
 
   editMap.setView([lat, lng], zoom ?? editMap.getZoom());
 
-  if (addressHint) {
-    editDireccion = addressHint;
-    setEditLocationStatus(`Ubicación: ${addressHint}`);
+  if (addressData) {
+    editDireccion = addressData.displayName;
+    autofillPaisCiudad(elements.editPaisInput, elements.editCiudadInput, addressData.pais, addressData.ciudad);
+    setEditLocationStatus(`Ubicación: ${addressData.displayName ?? "marcada"}`);
     return;
   }
 
   setEditLocationStatus(`${statusPrefix ?? "Ubicación marcada."} Buscando dirección...`);
-  editDireccion = await reverseGeocode(lat, lng);
+  const resultado = await reverseGeocode(lat, lng);
+  editDireccion = resultado.displayName;
+  autofillPaisCiudad(elements.editPaisInput, elements.editCiudadInput, resultado.pais, resultado.ciudad);
   setEditLocationStatus(editDireccion ? `Ubicación: ${editDireccion}` : "Ubicación marcada (sin dirección disponible).");
 }
 
@@ -903,7 +938,7 @@ async function handleEditSearchAddress() {
 
   try {
     const response = await fetch(
-      `https://nominatim.openstreetmap.org/search?format=json&limit=1&q=${encodeURIComponent(query)}`
+      `https://nominatim.openstreetmap.org/search?format=json&limit=1&addressdetails=1&q=${encodeURIComponent(query)}`
     );
     const results = await response.json();
 
@@ -912,8 +947,12 @@ async function handleEditSearchAddress() {
       return;
     }
 
-    const { lat, lon, display_name: displayName } = results[0];
-    await setEditLocation(Number(lat), Number(lon), 15, displayName, null);
+    const { lat, lon, display_name: displayName, address } = results[0];
+    await setEditLocation(Number(lat), Number(lon), 15, {
+      displayName,
+      ciudad: extractCiudad(address),
+      pais: address?.country ?? null,
+    }, null);
   } catch (error) {
     console.error(error);
     setEditLocationStatus("No se pudo buscar la dirección.");
