@@ -14,7 +14,7 @@ const TIPOS = [
   { value: "Naturaleza", emoji: "🌲", color: "#2fb37a" },
   { value: "Alojamiento", emoji: "🏨", color: "#e2559b" },
   { value: "Rutas", emoji: "🥾", color: "#1fa3a3" },
-  { value: "Escapada", emoji: "🗺️", color: "#e0b25c" },
+  { value: "Escapada", emoji: "🗺️", color: "#b07a4f" },
 ];
 
 const DEFAULT_CENTER = [40.2, -3.7]; // Península Ibérica
