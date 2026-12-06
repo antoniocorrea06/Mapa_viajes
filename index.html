@@ -4,7 +4,16 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#0e1a21" />
+    <meta name="description" content="Diario compartido de bares, restaurantes y sitios que no quieres olvidar." />
     <title>Sitios de viaje</title>
+    <!-- Para instalarla como app en el móvil -->
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+    <link rel="apple-touch-icon" href="./apple-touch-icon.png" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Sitios" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -81,6 +90,10 @@
           </nav>
 
           <div class="session-box">
+            <button id="install-button" type="button" class="btn btn-ghost btn-sm install-btn" aria-label="Instalar como app">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="2" width="10" height="20" rx="2" /><path d="M12 7v7M9 11l3 3 3-3" /></svg>
+              <span>Instalar app</span>
+            </button>
             <span id="session-avatar" class="avatar" aria-hidden="true"></span>
             <span id="session-info" class="session-info"></span>
             <button id="logout-button" type="button" class="btn btn-ghost btn-sm">Salir</button>
@@ -98,13 +111,15 @@
                   <input id="filter-search" type="search" placeholder="Buscar por nombre, ciudad o nota" autocomplete="off" />
                 </label>
 
-                <div id="filter-chips" class="chips" role="group" aria-label="Filtrar por tipo"></div>
+                <div id="filter-chips" class="chips" role="group" aria-label="Filtros rápidos"></div>
 
                 <div class="filter-row">
                   <label class="sr-only" for="filter-pais">País</label>
                   <select id="filter-pais"></select>
                   <label class="sr-only" for="filter-ciudad">Ciudad</label>
                   <select id="filter-ciudad"></select>
+                  <label class="sr-only" for="filter-tipo">Tipo de sitio</label>
+                  <select id="filter-tipo"></select>
                   <label class="sr-only" for="filter-orden">Ordenar</label>
                   <select id="filter-orden">
                     <option value="recientes">Más recientes</option>
@@ -188,6 +203,44 @@
         </div>
       </section>
     </main>
+
+    <!-- ======================= INSTALAR COMO APP ======================= -->
+    <div id="install-modal" class="modal-overlay hidden">
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="install-title">
+        <div class="modal-head">
+          <h2 id="install-title">Tenerla como app en el móvil</h2>
+          <button id="install-close" type="button" class="icon-btn" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
+
+        <p class="install-intro">Se queda un icono en la pantalla de inicio y se abre a pantalla completa, sin la barra del navegador, como una app normal.</p>
+
+        <button id="install-native" type="button" class="btn btn-primary btn-block hidden">Instalar ahora</button>
+
+        <section id="install-ios" class="install-steps">
+          <h3>iPhone / iPad (Safari)</h3>
+          <ol>
+            <li>Abre esta página en <strong>Safari</strong> (en Chrome de iPhone no aparece la opción).</li>
+            <li>Pulsa el botón <strong>Compartir</strong>: el cuadrado con la flecha hacia arriba, abajo en el centro.</li>
+            <li>Baja y elige <strong>«Añadir a pantalla de inicio»</strong>.</li>
+            <li>Pulsa <strong>«Añadir»</strong> arriba a la derecha.</li>
+          </ol>
+        </section>
+
+        <section id="install-android" class="install-steps">
+          <h3>Android (Chrome)</h3>
+          <ol>
+            <li>Abre esta página en <strong>Chrome</strong>.</li>
+            <li>Pulsa el menú <strong>⋮</strong> (tres puntos arriba a la derecha).</li>
+            <li>Elige <strong>«Instalar aplicación»</strong> o <strong>«Añadir a pantalla de inicio»</strong>.</li>
+            <li>Confirma con <strong>«Instalar»</strong> o <strong>«Añadir»</strong>.</li>
+          </ol>
+        </section>
+
+        <p class="hint">Una vez instalada, ábrela siempre desde el icono. La sesión se queda guardada.</p>
+      </div>
+    </div>
 
     <!-- ============================ EDITAR ============================ -->
     <div id="edit-modal" class="modal-overlay hidden">

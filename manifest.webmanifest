@@ -1,0 +1,17 @@
+{
+  "name": "Sitios de viaje",
+  "short_name": "Sitios",
+  "description": "Diario compartido de bares, restaurantes y sitios que no quieres olvidar.",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0e1a21",
+  "theme_color": "#0e1a21",
+  "icons": [
+    { "src": "./icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "./icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

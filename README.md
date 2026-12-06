@@ -25,7 +25,8 @@ Diario de viajes compartido: guarda restaurantes, monumentos, rutas y cualquier 
 
 ### Buscar, filtrar y ordenar
 - Buscador que mira **nombre, nota, ciudad, país, dirección y tipo**, sin importar tildes ni mayúsculas.
-- Filtros por tipo (botones), país y ciudad.
+- Desplegables **encadenados**: al elegir país solo salen sus ciudades, y el desplegable de tipo solo muestra los tipos que hay en ese país/ciudad. Cada opción indica cuántos sitios tiene.
+- Botones rápidos «Favoritos» y «Cerca de mí».
 - Ordenar por **más recientes, mejor valorados, nombre o distancia** (pide tu ubicación la primera vez y muestra los km en cada tarjeta).
 - Contador de resultados («12 de 24 lugares») e indicador de carga.
 
@@ -39,13 +40,18 @@ Se guarda la dirección legible (geocodificación inversa) y se rellenan país y
 ### Diseño
 - Tema oscuro "Atlas nocturno", pensado primero para **móvil**: barra de navegación inferior (Lista · Mapa · Añadir), filtros deslizables, tarjetas con cabecera de color.
 - En **ordenador** (≥ 960 px) la lista y el mapa se ven a la vez; tocar una chincheta resalta su tarjeta y tocar un título centra el mapa.
-- Mapa oscuro de CARTO sobre datos de OpenStreetMap.
+- Mapa de OpenStreetMap oscurecido con CSS (gratis, sin API key).
+
+### Instalar como app en el móvil
+- Botón **Instalar app** (icono de móvil arriba) con los pasos para iPhone (Safari → Compartir → Añadir a pantalla de inicio) y Android (Chrome → ⋮ → Instalar aplicación). En Android, si el navegador lo permite, sale un botón «Instalar ahora».
+- Incluye `manifest.webmanifest`, iconos (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`, `apple-touch-icon.png`) y un `sw.js` mínimo sin caché.
+- Para instalarla de verdad la web tiene que estar en **HTTPS** (por ejemplo, GitHub Pages o Netlify). Con Live Server en la red local (http) solo se puede crear un acceso directo.
 
 ## Stack técnico
 
 - Frontend estático: HTML, CSS y JavaScript vanilla (sin build tools ni frameworks).
 - Backend: [Supabase](https://supabase.com) (Postgres + Auth + API REST vía `@supabase/supabase-js`).
-- Mapas: [Leaflet.js](https://leafletjs.com/) + tiles oscuros de CARTO (datos de OpenStreetMap).
+- Mapas: [Leaflet.js](https://leafletjs.com/) + tiles de OpenStreetMap (oscurecidos con un filtro CSS).
 - Geocodificación (directa e inversa): [Nominatim](https://nominatim.org/), gratuito y sin API key.
 
 ## Puesta en marcha
@@ -79,6 +85,9 @@ sitios-viaje/
 ├── index.html
 ├── styles.css
 ├── app.js
+├── manifest.webmanifest
+├── sw.js
+├── icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png
 ├── 01-supabase-setup.sql
 ├── 02-migracion-perfiles.sql
 ├── 03-migracion-username.sql

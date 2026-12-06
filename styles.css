@@ -453,14 +453,15 @@ textarea:focus {
 }
 
 .filter-row select {
+  /* País, ciudad, tipo y orden en 2 columnas en el móvil */
   min-height: 42px;
   padding-top: 8px;
   padding-bottom: 8px;
   font-size: 14px;
 }
 
-#filter-orden {
-  grid-column: 1 / -1;
+.filter-row select:disabled {
+  opacity: 0.5;
 }
 
 .list-head {
@@ -912,6 +913,59 @@ textarea:focus {
   color: var(--ink-2) !important;
 }
 
+/* -------------------------- Instalar como app -------------------------- */
+
+.install-btn span {
+  display: none;
+}
+
+.install-btn {
+  width: 40px;
+  padding: 0;
+}
+
+.install-intro {
+  margin-bottom: 14px;
+  color: var(--ink-2);
+}
+
+#install-native {
+  margin-bottom: 14px;
+}
+
+.install-steps {
+  margin-bottom: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+
+.install-steps h3 {
+  margin: 0 0 8px;
+  font-size: 16px;
+}
+
+.install-steps ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+
+.install-steps strong {
+  color: var(--accent-strong);
+}
+
+/* En modo app instalada no hace falta el botón */
+@media (display-mode: standalone) {
+  .install-btn {
+    display: none !important;
+  }
+}
+
 /* ------------------------------- Modal ------------------------------- */
 
 .modal-overlay {
@@ -967,12 +1021,17 @@ textarea:focus {
     display: block;
   }
 
-  .filter-row {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .install-btn {
+    width: auto;
+    padding: 0 14px;
   }
 
-  #filter-orden {
-    grid-column: auto;
+  .install-btn span {
+    display: inline;
+  }
+
+  .filter-row {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .modal-overlay {
@@ -1061,10 +1120,6 @@ textarea:focus {
 
   .filter-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  #filter-orden {
-    grid-column: 1 / -1;
   }
 
   /* El mapa siempre visible a la derecha */

@@ -88,6 +88,7 @@ const elements = {
 
   filterPais: $("#filter-pais"),
   filterCiudad: $("#filter-ciudad"),
+  filterTipo: $("#filter-tipo"),
   filterOrden: $("#filter-orden"),
   filterSearch: $("#filter-search"),
   filterChips: $("#filter-chips"),
@@ -96,6 +97,13 @@ const elements = {
   resultsCount: $("#results-count"),
   placesList: $("#places-list"),
   mainMapContainer: $("#main-map"),
+
+  installButton: $("#install-button"),
+  installModal: $("#install-modal"),
+  installClose: $("#install-close"),
+  installNative: $("#install-native"),
+  installIos: $("#install-ios"),
+  installAndroid: $("#install-android"),
 
   editModal: $("#edit-modal"),
   editForm: $("#edit-form"),
@@ -225,8 +233,20 @@ function attachEventListeners() {
     },
   });
 
-  elements.filterPais.addEventListener("change", () => renderFilteredResults());
-  elements.filterCiudad.addEventListener("change", () => renderFilteredResults());
+  // Filtros encadenados: país → ciudad → tipo
+  elements.filterPais.addEventListener("change", () => {
+    elements.filterCiudad.value = "";
+    updateFilterOptions();
+    renderFilteredResults();
+  });
+  elements.filterCiudad.addEventListener("change", () => {
+    updateFilterOptions();
+    renderFilteredResults();
+  });
+  elements.filterTipo.addEventListener("change", () => {
+    selectedTipo = elements.filterTipo.value;
+    renderFilteredResults();
+  });
   elements.filterOrden.addEventListener("change", handleOrderChange);
   elements.filterSearch.addEventListener("input", debounce(() => renderFilteredResults(), 150));
 
@@ -240,15 +260,22 @@ function attachEventListeners() {
   elements.editPaisInput.addEventListener("input", () => forceUppercase(elements.editPaisInput));
   elements.editCiudadInput.addEventListener("input", () => forceUppercase(elements.editCiudadInput));
 
-  // Cerrar el modal tocando fuera o con Esc
+  // Cerrar los modales tocando fuera o con Esc
   elements.editModal.addEventListener("click", (event) => {
     if (event.target === elements.editModal) closeEditModal();
   });
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !elements.editModal.classList.contains("hidden")) {
-      closeEditModal();
-    }
+  elements.installModal.addEventListener("click", (event) => {
+    if (event.target === elements.installModal) closeInstallModal();
   });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    if (!elements.editModal.classList.contains("hidden")) closeEditModal();
+    if (!elements.installModal.classList.contains("hidden")) closeInstallModal();
+  });
+
+  elements.installButton.addEventListener("click", openInstallModal);
+  elements.installClose.addEventListener("click", closeInstallModal);
+  elements.installNative.addEventListener("click", handleNativeInstall);
 
   DESKTOP_QUERY.addEventListener("change", () => {
     if (isDesktop() && currentTab === "mapa") switchTab("lista");
@@ -310,21 +337,6 @@ function renderChips() {
   });
   elements.filterChips.append(nearChip);
 
-  const options = [{ value: "", label: "Todos" }, ...TIPOS.map((t) => ({ value: t.value, label: `${t.emoji} ${t.value}` }))];
-
-  for (const opt of options) {
-    const chip = document.createElement("button");
-    chip.type = "button";
-    chip.className = `chip${selectedTipo === opt.value ? " is-active" : ""}`;
-    chip.setAttribute("aria-pressed", String(selectedTipo === opt.value));
-    chip.textContent = opt.label;
-    chip.addEventListener("click", () => {
-      selectedTipo = opt.value;
-      renderChips();
-      renderFilteredResults();
-    });
-    elements.filterChips.append(chip);
-  }
 }
 
 function getTipo(tipo) {
@@ -791,6 +803,7 @@ function setControlsDisabled(disabled) {
   }
 }
 
+
 /* ---------------------------------- Cargar ---------------------------------- */
 
 async function loadPlaces({ fit = false } = {}) {
@@ -865,10 +878,76 @@ function buildRatingsIndex() {
 }
 
 function populateFilterOptions() {
-  fillSelectWithUnique(elements.filterPais, "pais", "Todos los países");
-  fillSelectWithUnique(elements.filterCiudad, "ciudad", "Todas las ciudades");
+  updateFilterOptions();
   fillDatalistWithUnique(elements.paisDatalist, "pais");
   fillDatalistWithUnique(elements.ciudadDatalist, "ciudad");
+}
+
+/**
+ * Rellena los desplegables encadenados:
+ * - País: todos los que hay.
+ * - Ciudad: solo las del país elegido.
+ * - Tipo: solo los tipos que hay en ese país/ciudad.
+ * Cada opción lleva entre paréntesis cuántos sitios tiene.
+ */
+function updateFilterOptions() {
+  const countBy = (places, field) => {
+    const counts = new Map();
+    for (const p of places) {
+      if (!p[field]) continue;
+      counts.set(p[field], (counts.get(p[field]) ?? 0) + 1);
+    }
+    return counts;
+  };
+
+  // País
+  const paises = countBy(allPlaces, "pais");
+  fillSelect(
+    elements.filterPais,
+    [...paises.keys()].sort((a, b) => a.localeCompare(b, "es")).map((v) => ({ value: v, label: `${v} (${paises.get(v)})` })),
+    "Todos los países"
+  );
+
+  // Ciudad (dentro del país)
+  const pais = elements.filterPais.value;
+  const enPais = pais ? allPlaces.filter((p) => p.pais === pais) : allPlaces;
+  const ciudades = countBy(enPais, "ciudad");
+  fillSelect(
+    elements.filterCiudad,
+    [...ciudades.keys()].sort((a, b) => a.localeCompare(b, "es")).map((v) => ({ value: v, label: `${v} (${ciudades.get(v)})` })),
+    "Todas las ciudades"
+  );
+
+  // Tipo (dentro del país y la ciudad)
+  const ciudad = elements.filterCiudad.value;
+  const enZona = ciudad ? enPais.filter((p) => p.ciudad === ciudad) : enPais;
+  const tipos = countBy(enZona, "tipo");
+  fillSelect(
+    elements.filterTipo,
+    TIPOS.filter((t) => tipos.has(t.value)).map((t) => ({ value: t.value, label: `${t.emoji} ${t.value} (${tipos.get(t.value)})` })),
+    "Todos los tipos"
+  );
+  selectedTipo = elements.filterTipo.value;
+}
+
+function fillSelect(selectEl, options, allLabel) {
+  const previousValue = selectEl.value;
+  selectEl.innerHTML = "";
+
+  const allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = allLabel;
+  selectEl.append(allOption);
+
+  for (const opt of options) {
+    const option = document.createElement("option");
+    option.value = opt.value;
+    option.textContent = opt.label;
+    selectEl.append(option);
+  }
+
+  // Mantiene lo elegido si sigue existiendo; si no, vuelve a «Todos»
+  selectEl.value = options.some((o) => o.value === previousValue) ? previousValue : "";
 }
 
 function uniqueValues(field) {
@@ -884,27 +963,6 @@ function fillDatalistWithUnique(datalistEl, field) {
     option.value = value;
     datalistEl.append(option);
   }
-}
-
-function fillSelectWithUnique(selectEl, field, allLabel) {
-  const previousValue = selectEl.value;
-  const values = uniqueValues(field);
-
-  selectEl.innerHTML = "";
-
-  const allOption = document.createElement("option");
-  allOption.value = "";
-  allOption.textContent = allLabel;
-  selectEl.append(allOption);
-
-  for (const value of values) {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    selectEl.append(option);
-  }
-
-  if (values.includes(previousValue)) selectEl.value = previousValue;
 }
 
 /* ----------------------------- Filtro y orden ----------------------------- */
@@ -1479,6 +1537,61 @@ function escapeHtml(text) {
   const div = document.createElement("div");
   div.textContent = text ?? "";
   return div.innerHTML;
+}
+
+/* ----------------------------- Instalar como app ----------------------------- */
+
+let deferredInstallPrompt = null;
+
+// Chrome/Android avisa de que la app se puede instalar: guardamos el aviso para usarlo con un botón
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  deferredInstallPrompt = event;
+  elements.installNative.classList.remove("hidden");
+});
+
+window.addEventListener("appinstalled", () => {
+  deferredInstallPrompt = null;
+  closeInstallModal();
+  elements.installButton.classList.add("hidden");
+});
+
+function isStandalone() {
+  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+}
+
+function openInstallModal() {
+  const ua = navigator.userAgent;
+  const isIos = /iphone|ipad|ipod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const isAndroid = /android/i.test(ua);
+
+  // En el móvil se enseñan solo los pasos de su sistema; en el ordenador, los dos
+  elements.installIos.classList.toggle("hidden", isAndroid);
+  elements.installAndroid.classList.toggle("hidden", isIos);
+  elements.installNative.classList.toggle("hidden", !deferredInstallPrompt);
+
+  elements.installModal.classList.remove("hidden");
+  document.body.style.overflow = "hidden";
+}
+
+function closeInstallModal() {
+  elements.installModal.classList.add("hidden");
+  document.body.style.overflow = "";
+}
+
+async function handleNativeInstall() {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  await deferredInstallPrompt.userChoice;
+  deferredInstallPrompt = null;
+  elements.installNative.classList.add("hidden");
+}
+
+if (isStandalone()) elements.installButton.classList.add("hidden");
+
+// Service worker mínimo: hace que Chrome ofrezca «Instalar aplicación»
+if ("serviceWorker" in navigator && window.isSecureContext) {
+  navigator.serviceWorker.register("./sw.js").catch((error) => console.warn("SW no registrado:", error));
 }
 
 /* --------------------------------- Estado UI --------------------------------- */
