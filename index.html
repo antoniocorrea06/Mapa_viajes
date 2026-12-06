@@ -2,12 +2,13 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0e1a21" />
     <title>Sitios de viaje</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
     <link
@@ -20,234 +21,231 @@
   </head>
   <body>
     <main class="app-shell">
-      <section id="auth-panel" class="panel hidden">
+      <!-- ============================ LOGIN ============================ -->
+      <section id="auth-panel" class="auth-card hidden">
         <p class="eyebrow">Diario de viajes</p>
-        <h1>Entrar</h1>
+        <h1>Sitios de viaje</h1>
+        <p class="auth-sub">Restaurantes, miradores y rincones que no quieres olvidar.</p>
 
-        <nav class="tabs" role="tablist">
-          <button id="auth-tab-login" class="tab-button is-active" type="button" role="tab" aria-selected="true">
+        <nav class="segmented" role="tablist">
+          <button id="auth-tab-login" class="segmented-btn is-active" type="button" role="tab" aria-selected="true">
             Iniciar sesión
           </button>
-          <button id="auth-tab-signup" class="tab-button" type="button" role="tab" aria-selected="false">
+          <button id="auth-tab-signup" class="segmented-btn" type="button" role="tab" aria-selected="false">
             Crear cuenta
           </button>
         </nav>
 
-        <form id="login-form" class="login-form-stack">
+        <form id="login-form" class="stack">
           <label class="sr-only" for="login-identifier-input">Email o nombre de usuario</label>
-          <input
-            id="login-identifier-input"
-            type="text"
-            placeholder="Email o nombre de usuario"
-            autocomplete="username"
-            required
-          />
+          <input id="login-identifier-input" type="text" placeholder="Email o nombre de usuario" autocomplete="username" required />
           <label class="sr-only" for="login-password-input">Contraseña</label>
-          <input
-            id="login-password-input"
-            type="password"
-            placeholder="Contraseña"
-            autocomplete="current-password"
-            required
-          />
-          <button type="submit">Iniciar sesión</button>
+          <input id="login-password-input" type="password" placeholder="Contraseña" autocomplete="current-password" required />
+          <button type="submit" class="btn btn-primary btn-block">Iniciar sesión</button>
         </form>
 
-        <form id="signup-form" class="login-form-stack hidden">
+        <form id="signup-form" class="stack hidden">
           <label class="sr-only" for="signup-username-input">Nombre de usuario</label>
-          <input
-            id="signup-username-input"
-            type="text"
-            placeholder="Nombre de usuario"
-            autocomplete="username"
-            maxlength="40"
-            required
-          />
+          <input id="signup-username-input" type="text" placeholder="Nombre de usuario" autocomplete="username" maxlength="40" required />
           <label class="sr-only" for="signup-email-input">Email</label>
-          <input
-            id="signup-email-input"
-            type="email"
-            placeholder="Email"
-            autocomplete="email"
-            required
-          />
+          <input id="signup-email-input" type="email" placeholder="Email" autocomplete="email" required />
           <label class="sr-only" for="signup-password-input">Contraseña</label>
-          <input
-            id="signup-password-input"
-            type="password"
-            placeholder="Contraseña (mínimo 6 caracteres)"
-            autocomplete="new-password"
-            minlength="6"
-            required
-          />
-          <button type="submit">Crear cuenta</button>
+          <input id="signup-password-input" type="password" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password" minlength="6" required />
+          <button type="submit" class="btn btn-primary btn-block">Crear cuenta</button>
         </form>
 
-        <p id="login-status" class="location-status"></p>
+        <p id="login-status" class="hint" aria-live="polite"></p>
       </section>
 
-      <section id="main-panel" class="panel hidden">
-        <p class="eyebrow">Diario de viajes</p>
-        <div class="heading-row">
-          <div>
+      <!-- ============================ APP ============================ -->
+      <section id="main-panel" class="app hidden">
+        <header class="topbar">
+          <div class="brand">
+            <p class="eyebrow">Diario de viajes</p>
             <h1>Sitios de viaje</h1>
-            <p class="subheading">Restaurantes, monumentos y rincones que no quieres olvidar.</p>
           </div>
+
+          <nav class="nav" role="tablist" aria-label="Secciones">
+            <button id="tab-lista" class="nav-btn is-active" type="button" role="tab" aria-selected="true">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" /></svg>
+              <span>Lista</span>
+            </button>
+            <button id="tab-mapa" class="nav-btn" type="button" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14" /></svg>
+              <span>Mapa</span>
+            </button>
+            <button id="tab-crear" class="nav-btn nav-btn-add" type="button" role="tab" aria-selected="false">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+              <span>Añadir</span>
+            </button>
+          </nav>
+
           <div class="session-box">
+            <span id="session-avatar" class="avatar" aria-hidden="true"></span>
             <span id="session-info" class="session-info"></span>
-            <button id="logout-button" type="button" class="location-btn">Cerrar sesión</button>
+            <button id="logout-button" type="button" class="btn btn-ghost btn-sm">Salir</button>
           </div>
-        </div>
+        </header>
 
-        <nav class="tabs" role="tablist">
-          <button id="tab-lista" class="tab-button is-active" type="button" role="tab" aria-selected="true">
-            📍 Lista
-          </button>
-          <button id="tab-crear" class="tab-button" type="button" role="tab" aria-selected="false">
-            ✏️ Crear lugar
-          </button>
-          <button id="tab-mapa" class="tab-button" type="button" role="tab" aria-selected="false">
-            🗺️ Mapa
-          </button>
-        </nav>
+        <div class="workspace">
+          <div class="side">
+            <!-- ------------------------- LISTA ------------------------- -->
+            <section id="view-lista" class="tab-view">
+              <div class="list-tools">
+                <label class="search-field">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg>
+                  <span class="sr-only">Buscar</span>
+                  <input id="filter-search" type="search" placeholder="Buscar por nombre, ciudad o nota" autocomplete="off" />
+                </label>
 
-        <section id="view-lista" class="tab-view">
-          <section class="filters">
-            <select id="filter-pais"></select>
-            <select id="filter-ciudad"></select>
-            <select id="filter-tipo"></select>
-            <input id="filter-search" type="text" placeholder="Buscar por nombre..." autocomplete="off" />
-          </section>
+                <div id="filter-chips" class="chips" role="group" aria-label="Filtrar por tipo"></div>
 
-          <p id="status" class="status" aria-live="polite"></p>
-
-          <ul id="places-list" class="places-list"></ul>
-        </section>
-
-        <section id="view-crear" class="tab-view hidden">
-          <div class="section-heading">
-            <h2>Añadir lugar</h2>
-            <p>Rellena lo que sepas, la ubicación es opcional.</p>
-          </div>
-
-          <form id="place-form" class="place-form">
-            <div class="place-form-row">
-              <label class="sr-only" for="place-name-input">Nombre del lugar</label>
-              <input
-                id="place-name-input"
-                type="text"
-                placeholder="Nombre del lugar"
-                autocomplete="off"
-                maxlength="140"
-                required
-              />
-              <label class="sr-only" for="place-tipo-input">Tipo</label>
-              <select id="place-tipo-input" required></select>
-            </div>
-
-            <div class="place-form-row">
-              <label class="sr-only" for="place-pais-input">País</label>
-              <input
-                id="place-pais-input"
-                type="text"
-                placeholder="País"
-                autocomplete="off"
-                maxlength="80"
-                list="pais-datalist"
-              />
-              <datalist id="pais-datalist"></datalist>
-
-              <label class="sr-only" for="place-ciudad-input">Ciudad</label>
-              <input
-                id="place-ciudad-input"
-                type="text"
-                placeholder="Ciudad"
-                autocomplete="off"
-                maxlength="80"
-                list="ciudad-datalist"
-              />
-              <datalist id="ciudad-datalist"></datalist>
-            </div>
-
-            <label class="sr-only" for="place-nota-input">Nota</label>
-            <textarea
-              id="place-nota-input"
-              class="place-nota"
-              placeholder="Tu nota u opinión sobre el sitio..."
-              maxlength="600"
-              rows="3"
-            ></textarea>
-
-            <div class="location-controls">
-              <button id="use-my-location" type="button" class="location-btn">
-                📍 Usar mi ubicación actual
-              </button>
-              <div class="location-search">
-                <input
-                  id="address-search-input"
-                  type="text"
-                  placeholder="Buscar dirección o nombre del sitio"
-                  autocomplete="off"
-                />
-                <button id="address-search-button" type="button" class="location-btn">
-                  Buscar
-                </button>
+                <div class="filter-row">
+                  <label class="sr-only" for="filter-pais">País</label>
+                  <select id="filter-pais"></select>
+                  <label class="sr-only" for="filter-ciudad">Ciudad</label>
+                  <select id="filter-ciudad"></select>
+                  <label class="sr-only" for="filter-orden">Ordenar</label>
+                  <select id="filter-orden">
+                    <option value="recientes">Más recientes</option>
+                    <option value="valoracion">Mejor valorados</option>
+                    <option value="nombre">Nombre (A-Z)</option>
+                    <option value="distancia">Más cerca de mí</option>
+                  </select>
+                </div>
               </div>
-            </div>
-            <p class="location-hint">O toca directamente sobre el mapa para marcar el punto.</p>
-            <div id="form-map" class="form-map"></div>
-            <p id="location-status" class="location-status"></p>
 
-            <button type="submit" class="submit-place">Guardar lugar</button>
-          </form>
-        </section>
+              <div class="list-head">
+                <p id="results-count" class="results-count"></p>
+                <p id="status" class="status" aria-live="polite"></p>
+              </div>
 
-        <section id="view-mapa" class="tab-view hidden">
-          <div id="main-map" class="main-map"></div>
-        </section>
+              <ul id="places-list" class="places-list"></ul>
+            </section>
+
+            <!-- ------------------------- CREAR ------------------------- -->
+            <section id="view-crear" class="tab-view hidden">
+              <div class="section-heading">
+                <h2>Añadir lugar</h2>
+                <p>Solo el nombre y el tipo son obligatorios.</p>
+              </div>
+
+              <form id="place-form" class="place-form">
+                <label class="field">
+                  <span>Nombre</span>
+                  <input id="place-name-input" type="text" placeholder="Ej. Bar El Comercio" autocomplete="off" maxlength="140" required />
+                </label>
+
+                <label class="field">
+                  <span>Tipo</span>
+                  <select id="place-tipo-input" required></select>
+                </label>
+
+                <div class="field">
+                  <span>Ubicación</span>
+                  <div class="location-search">
+                    <label class="sr-only" for="address-search-input">Buscar dirección o nombre del sitio</label>
+                    <input id="address-search-input" type="search" placeholder="Dirección o nombre del sitio" autocomplete="off" />
+                    <button id="address-search-button" type="button" class="btn btn-soft">Buscar</button>
+                  </div>
+                  <ul id="address-results" class="address-results hidden"></ul>
+                  <button id="use-my-location" type="button" class="btn btn-ghost btn-sm location-me">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+                    Usar mi ubicación actual
+                  </button>
+                  <div id="form-map" class="form-map"></div>
+                  <p class="hint">También puedes tocar el mapa o arrastrar el marcador.</p>
+                  <p id="location-status" class="location-status" aria-live="polite"></p>
+                </div>
+
+                <div class="field-row">
+                  <label class="field">
+                    <span>País</span>
+                    <input id="place-pais-input" type="text" placeholder="País" autocomplete="off" maxlength="80" list="pais-datalist" />
+                  </label>
+                  <datalist id="pais-datalist"></datalist>
+                  <label class="field">
+                    <span>Ciudad</span>
+                    <input id="place-ciudad-input" type="text" placeholder="Ciudad" autocomplete="off" maxlength="80" list="ciudad-datalist" />
+                  </label>
+                  <datalist id="ciudad-datalist"></datalist>
+                </div>
+
+                <label class="field">
+                  <span>Nota</span>
+                  <textarea id="place-nota-input" placeholder="Tu nota u opinión sobre el sitio..." maxlength="600" rows="3"></textarea>
+                </label>
+
+                <button type="submit" class="btn btn-primary btn-block">Guardar lugar</button>
+              </form>
+            </section>
+          </div>
+
+          <!-- --------------------------- MAPA --------------------------- -->
+          <section id="view-mapa" class="tab-view map-view hidden">
+            <div id="main-map" class="main-map"></div>
+          </section>
+        </div>
       </section>
     </main>
 
+    <!-- ============================ EDITAR ============================ -->
     <div id="edit-modal" class="modal-overlay hidden">
-      <div class="modal-panel">
-        <h2>Editar lugar</h2>
+      <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="edit-title">
+        <div class="modal-head">
+          <h2 id="edit-title">Editar lugar</h2>
+          <button id="edit-close" type="button" class="icon-btn" aria-label="Cerrar">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" /></svg>
+          </button>
+        </div>
 
         <form id="edit-form" class="place-form">
           <input type="hidden" id="edit-id-input" />
 
-          <div class="place-form-row">
-            <label class="sr-only" for="edit-name-input">Nombre del lugar</label>
-            <input id="edit-name-input" type="text" placeholder="Nombre del lugar" maxlength="140" required />
-            <label class="sr-only" for="edit-tipo-input">Tipo</label>
+          <label class="field">
+            <span>Nombre</span>
+            <input id="edit-name-input" type="text" maxlength="140" required />
+          </label>
+          <label class="field">
+            <span>Tipo</span>
             <select id="edit-tipo-input" required></select>
-          </div>
+          </label>
 
-          <div class="place-form-row">
-            <label class="sr-only" for="edit-pais-input">País</label>
-            <input id="edit-pais-input" type="text" placeholder="País" maxlength="80" />
-            <label class="sr-only" for="edit-ciudad-input">Ciudad</label>
-            <input id="edit-ciudad-input" type="text" placeholder="Ciudad" maxlength="80" />
-          </div>
-
-          <label class="sr-only" for="edit-nota-input">Nota</label>
-          <textarea id="edit-nota-input" class="place-nota" placeholder="Tu nota u opinión..." maxlength="600" rows="3"></textarea>
-
-          <div class="location-controls">
-            <button id="edit-use-my-location" type="button" class="location-btn">
-              📍 Usar mi ubicación actual
-            </button>
+          <div class="field">
+            <span>Ubicación</span>
             <div class="location-search">
-              <input id="edit-address-search-input" type="text" placeholder="Buscar dirección o nombre del sitio" autocomplete="off" />
-              <button id="edit-address-search-button" type="button" class="location-btn">Buscar</button>
+              <label class="sr-only" for="edit-address-search-input">Buscar dirección</label>
+              <input id="edit-address-search-input" type="search" placeholder="Busca dirección o nombre" autocomplete="off" />
+              <button id="edit-address-search-button" type="button" class="btn btn-soft">Buscar</button>
             </div>
+            <ul id="edit-address-results" class="address-results hidden"></ul>
+            <button id="edit-use-my-location" type="button" class="btn btn-ghost btn-sm location-me">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+              Usar mi ubicación actual
+            </button>
+            <div id="edit-map" class="form-map"></div>
+            <p id="edit-location-status" class="location-status" aria-live="polite"></p>
           </div>
-          <p class="location-hint">O toca directamente sobre el mapa para marcar el punto.</p>
-          <div id="edit-map" class="form-map"></div>
-          <p id="edit-location-status" class="location-status"></p>
+
+          <div class="field-row">
+            <label class="field">
+              <span>País</span>
+              <input id="edit-pais-input" type="text" maxlength="80" />
+            </label>
+            <label class="field">
+              <span>Ciudad</span>
+              <input id="edit-ciudad-input" type="text" maxlength="80" />
+            </label>
+          </div>
+
+          <label class="field">
+            <span>Nota</span>
+            <textarea id="edit-nota-input" maxlength="600" rows="3"></textarea>
+          </label>
 
           <div class="modal-actions">
-            <button id="edit-cancel" class="clear-button" type="button">Cancelar</button>
-            <button type="submit" class="submit-place">Guardar cambios</button>
+            <button id="edit-cancel" class="btn btn-ghost" type="button">Cancelar</button>
+            <button type="submit" class="btn btn-primary">Guardar cambios</button>
           </div>
         </form>
       </div>

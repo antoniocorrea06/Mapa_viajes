@@ -8,37 +8,45 @@ Diario de viajes compartido: guarda restaurantes, monumentos, rutas y cualquier 
 - Registro e inicio de sesión clásico (email + contraseña), sin enlaces mágicos.
 - Puedes iniciar sesión indistintamente con tu **email o tu nombre de usuario**.
 - Nombre de usuario y email son únicos por cuenta.
-- Cada persona ve todos los lugares añadidos por cualquiera, pero solo puede editar o borrar los suyos propios.
+- Cada persona ve todos los lugares añadidos por cualquiera, pero solo puede editar o borrar los suyos propios (el rol "supremo" puede con todos).
 
 ### Gestión de lugares
 - Alta de lugares con: nombre, tipo, país, ciudad, nota personal y ubicación.
-- Tipos disponibles (lista fija): Restaurante, Monumento, Plaza, Mirador, Museo, Naturaleza, Alojamiento, Rutas, Otro.
-- País y ciudad se escriben en **mayúsculas automáticamente** para evitar duplicados por mayúsculas/minúsculas al filtrar (ej. "ESPAÑA" vs "españa").
-- Autocompletado (`datalist`) de país/ciudad sugiriendo los valores ya usados anteriormente, sin bloquear la entrada de uno nuevo.
-- Botón **Editar** en cada tarjeta (visible solo si el lugar es tuyo) que abre un modal con todos los campos, incluida la ubicación.
-- Botón **Eliminar** con el mismo control de permisos.
-- Cada tarjeta muestra quién añadió el lugar (o "Añadido por ti" si es tuyo).
+- Tipos disponibles (lista fija): Restaurante, Monumento, Plaza, Mirador, Museo, Naturaleza, Alojamiento, Rutas, Otro. Cada tipo tiene su color en tarjetas y chinchetas.
+- País y ciudad se escriben en **mayúsculas automáticamente** para evitar duplicados al filtrar.
+- Autocompletado (`datalist`) de país/ciudad con los valores ya usados.
+- Editar en una ventana que se cierra con **Esc**, tocando fuera o con la ✕.
+- Eliminar con confirmación.
+
+### Favoritos y valoraciones
+- **Corazón** en cada tarjeta para marcar favoritos (son de cada usuario) y filtro «Favoritos».
+- **De 1 a 5 estrellas** por usuario; la tarjeta muestra la media y el número de votos. Pulsar otra vez la misma estrella quita tu valoración.
+- Requiere la migración `06-migracion-valoraciones.sql`. Sin ella la app funciona igual, solo sin corazones ni estrellas.
+
+### Buscar, filtrar y ordenar
+- Buscador que mira **nombre, nota, ciudad, país, dirección y tipo**, sin importar tildes ni mayúsculas.
+- Filtros por tipo (botones), país y ciudad.
+- Ordenar por **más recientes, mejor valorados, nombre o distancia** (pide tu ubicación la primera vez y muestra los km en cada tarjeta).
+- Contador de resultados («12 de 24 lugares») e indicador de carga.
 
 ### Ubicación
-Tres formas de fijar dónde está un lugar, combinables entre sí:
-1. **Usar mi ubicación actual** (geolocalización del navegador/móvil).
-2. **Buscador de dirección o nombre del sitio** (geocodificación vía Nominatim/OpenStreetMap).
-3. **Tocar directamente sobre un mapa** (marcador arrastrable para ajustar a mano).
+1. **Buscador de dirección o nombre** (Nominatim/OpenStreetMap) que muestra **hasta 5 resultados para elegir**. Si el campo está vacío busca por el nombre del sitio + ciudad. Enter busca (ya no envía el formulario).
+2. **Usar mi ubicación actual**.
+3. **Tocar el mapa** o arrastrar el marcador.
 
-Al fijar una ubicación por cualquiera de las tres vías, se guarda automáticamente la **dirección legible** (geocodificación inversa), visible tanto en la tarjeta de la lista como en el popup del mapa.
+Se guarda la dirección legible (geocodificación inversa) y se rellenan país y ciudad.
 
-### Navegación
-- Tres pestañas: **Lista** (filtros + tarjetas), **Crear lugar** (formulario de alta) y **Mapa**.
-- Filtros por país, ciudad, tipo y buscador de texto libre por nombre.
-- Al hacer clic en el nombre de un lugar en la Lista, te lleva directo a la pestaña Mapa centrado en ese punto, con su popup abierto.
-- El mapa usa Leaflet + OpenStreetMap (gratuito, sin API key).
+### Diseño
+- Tema oscuro "Atlas nocturno", pensado primero para **móvil**: barra de navegación inferior (Lista · Mapa · Añadir), filtros deslizables, tarjetas con cabecera de color.
+- En **ordenador** (≥ 960 px) la lista y el mapa se ven a la vez; tocar una chincheta resalta su tarjeta y tocar un título centra el mapa.
+- Mapa oscuro de CARTO sobre datos de OpenStreetMap.
 
 ## Stack técnico
 
 - Frontend estático: HTML, CSS y JavaScript vanilla (sin build tools ni frameworks).
 - Backend: [Supabase](https://supabase.com) (Postgres + Auth + API REST vía `@supabase/supabase-js`).
-- Mapas: [Leaflet.js](https://leafletjs.com/) + tiles de OpenStreetMap.
-- Geocodificación (directa e inversa): [Nominatim](https://nominatim.org/) (OpenStreetMap), gratuito y sin API key.
+- Mapas: [Leaflet.js](https://leafletjs.com/) + tiles oscuros de CARTO (datos de OpenStreetMap).
+- Geocodificación (directa e inversa): [Nominatim](https://nominatim.org/), gratuito y sin API key.
 
 ## Puesta en marcha
 
@@ -52,16 +60,17 @@ En el SQL Editor de tu proyecto, ejecuta estos archivos **en este orden**:
 2. `02-migracion-perfiles.sql` — añade autenticación y perfiles de usuario.
 3. `03-migracion-username.sql` — añade el nombre de usuario a los perfiles.
 4. `04-migracion-tipo-rutas.sql` — añade el tipo "Rutas" a la lista permitida.
-5. `05-migracion-direccion-username-login.sql` — añade el campo de dirección y la función que permite iniciar sesión con nombre de usuario.
+5. `05-migracion-direccion-username-login.sql` — añade el campo de dirección y el login con nombre de usuario.
+6. `06-migracion-valoraciones.sql` — crea la tabla `valoraciones` (favoritos y estrellas) con sus políticas RLS.
 
 ### 3. Configurar Authentication
-En **Authentication → Providers → Email**, activa el proveedor de email. Si quieres que las cuentas nuevas funcionen sin tener que confirmar el correo, desactiva "Confirm email".
+En **Authentication → Providers → Email**, activa el proveedor de email. Si quieres que las cuentas nuevas funcionen sin confirmar el correo, desactiva "Confirm email".
 
 ### 4. Conectar la app
 En `app.js`, sustituye `SUPABASE_URL` y `SUPABASE_PUBLISHABLE_KEY` por los de tu proyecto (Project Settings → API Keys).
 
 ### 5. Ejecutar en local
-Sirve la carpeta con un servidor estático (por ejemplo, la extensión **Live Server** de VS Code) — no funciona abriendo `index.html` directamente por el sistema de archivos, ya que usa módulos ES.
+Sirve la carpeta con un servidor estático (por ejemplo, **Live Server** de VS Code). No funciona abriendo `index.html` directamente, ya que usa módulos ES. Para probar en el móvil, abre la IP local del ordenador en el mismo wifi (la ubicación del navegador necesita HTTPS o `localhost`).
 
 ## Estructura de archivos
 
@@ -74,5 +83,6 @@ sitios-viaje/
 ├── 02-migracion-perfiles.sql
 ├── 03-migracion-username.sql
 ├── 04-migracion-tipo-rutas.sql
-└── 05-migracion-direccion-username-login.sql
+├── 05-migracion-direccion-username-login.sql
+└── 06-migracion-valoraciones.sql
 ```
