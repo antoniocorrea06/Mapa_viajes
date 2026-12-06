@@ -21,12 +21,11 @@ const DEFAULT_CENTER = [40.2, -3.7]; // Península Ibérica
 const DEFAULT_ZOOM = 5;
 const DESKTOP_QUERY = window.matchMedia("(min-width: 960px)");
 
-const TILE_URL = "https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png";
+// Mapa de OpenStreetMap (gratis, sin API key). Se oscurece por CSS (.leaflet-tile-pane)
+const TILE_URL = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
 const TILE_OPTIONS = {
   maxZoom: 19,
-  subdomains: "abcd",
-  attribution:
-    '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
 };
 
 const ICONS = {
