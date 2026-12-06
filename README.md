@@ -12,7 +12,7 @@ Diario de viajes compartido: guarda restaurantes, monumentos, rutas y cualquier 
 
 ### Gestión de lugares
 - Alta de lugares con: nombre, tipo, país, ciudad, nota personal y ubicación.
-- Tipos disponibles (lista fija): Restaurante, Monumento, Plaza, Mirador, Museo, Naturaleza, Alojamiento, Rutas, Otro. Cada tipo tiene su color en tarjetas y chinchetas.
+- Tipos disponibles (lista fija): Restaurante, Monumento, Plaza, Mirador, Museo, Naturaleza, Alojamiento, Rutas, Escapada (pueblos y ciudades que se visitan enteros). Cada tipo tiene su color en tarjetas y chinchetas.
 - País y ciudad se escriben en **mayúsculas automáticamente** para evitar duplicados al filtrar.
 - Autocompletado (`datalist`) de país/ciudad con los valores ya usados.
 - Editar en una ventana que se cierra con **Esc**, tocando fuera o con la ✕.
@@ -68,6 +68,7 @@ En el SQL Editor de tu proyecto, ejecuta estos archivos **en este orden**:
 4. `04-migracion-tipo-rutas.sql` — añade el tipo "Rutas" a la lista permitida.
 5. `05-migracion-direccion-username-login.sql` — añade el campo de dirección y el login con nombre de usuario.
 6. `06-migracion-valoraciones.sql` — crea la tabla `valoraciones` (favoritos y estrellas) con sus políticas RLS.
+7. `07-migracion-tipo-escapada.sql` — sustituye el tipo "Otro" por "Escapada".
 
 ### 3. Configurar Authentication
 En **Authentication → Providers → Email**, activa el proveedor de email. Si quieres que las cuentas nuevas funcionen sin confirmar el correo, desactiva "Confirm email".
@@ -93,5 +94,6 @@ sitios-viaje/
 ├── 03-migracion-username.sql
 ├── 04-migracion-tipo-rutas.sql
 ├── 05-migracion-direccion-username-login.sql
-└── 06-migracion-valoraciones.sql
+├── 06-migracion-valoraciones.sql
+└── 07-migracion-tipo-escapada.sql
 ```
